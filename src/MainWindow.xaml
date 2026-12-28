@@ -1,0 +1,447 @@
+﻿<!-- Loaded at run time by MainWindow.cs, so it cannot name event handlers or local classes.
+     Colours are DynamicResources that MainWindow.cs fills in for light or dark. -->
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Trackman Control" Width="960" SizeToContent="Height" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
+        FontFamily="Segoe UI" FontSize="14"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}">
+  <Window.Resources>
+    <Style TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="MutedText" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Heading" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="CardBox" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Card}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="20,16"/>
+    </Style>
+
+    <!-- Slim scrollbar -->
+    <Style TargetType="ScrollBar">
+      <Style.Triggers>
+        <Trigger Property="Orientation" Value="Vertical">
+          <Setter Property="Width" Value="12"/>
+          <Setter Property="MinWidth" Value="12"/>
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="ScrollBar">
+                <Track x:Name="PART_Track" IsDirectionReversed="True">
+                  <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+                  <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+                  <Track.Thumb>
+                    <Thumb>
+                      <Thumb.Template>
+                        <ControlTemplate TargetType="Thumb">
+                          <Border Background="Transparent">
+                            <Border Width="6" CornerRadius="3" Background="{DynamicResource FieldLine}"/>
+                          </Border>
+                        </ControlTemplate>
+                      </Thumb.Template>
+                    </Thumb>
+                  </Track.Thumb>
+                </Track>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Dropdown -->
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="Row" Background="Transparent" CornerRadius="5" Padding="10,6" Margin="4,0">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+              </Trigger>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Row" Property="Background" Value="{DynamicResource Hover}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="MaxDropDownHeight" Value="440"/>
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton Focusable="False" ClickMode="Press"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <Border x:Name="Frame" IsHitTestVisible="False" CornerRadius="6" BorderThickness="1"
+                      Background="{DynamicResource Field}" BorderBrush="{DynamicResource FieldLine}">
+                <DockPanel Margin="11,0,11,0">
+                  <Path DockPanel.Dock="Right" Data="M0,0 L4.5,4.5 L9,0" Stroke="{DynamicResource Muted}" StrokeThickness="1.5"
+                        VerticalAlignment="Center" Margin="8,2,0,0"/>
+                  <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center"/>
+                </DockPanel>
+              </Border>
+              <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"
+                     IsOpen="{TemplateBinding IsDropDownOpen}">
+                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource FieldLine}" BorderThickness="1"
+                        CornerRadius="8" Padding="0,4" Margin="0,4,0,0" MinWidth="{TemplateBinding ActualWidth}"
+                        MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Muted}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AccentText}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Shortcut field -->
+    <Style TargetType="TextBox">
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="IsReadOnly" Value="True"/>
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="Frame" CornerRadius="6" BorderThickness="1" Padding="9,0"
+                    Background="{DynamicResource Field}" BorderBrush="{DynamicResource FieldLine}">
+              <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AccentText}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Every on/off setting is a switch -->
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="Margin" Value="-3,6,0,6"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <StackPanel Orientation="Horizontal" Background="Transparent">
+              <Border x:Name="Ring" CornerRadius="13" BorderThickness="2" BorderBrush="Transparent" Padding="1">
+                <Border x:Name="Rail" Width="38" Height="20" CornerRadius="10" Background="{DynamicResource Off}">
+                  <Ellipse x:Name="Knob" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="3,0"/>
+                </Border>
+              </Border>
+              <ContentPresenter VerticalAlignment="Center" Margin="8,0,0,1"/>
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Rail" Property="Background" Value="{DynamicResource Accent}"/>
+                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Muted}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- The slider's handle is a little red marble -->
+    <RadialGradientBrush x:Key="Ball" GradientOrigin="0.35,0.28" Center="0.45,0.42" RadiusX="0.62" RadiusY="0.62">
+      <GradientStop Offset="0" Color="#F0808C"/>
+      <GradientStop Offset="0.3" Color="#C4263C"/>
+      <GradientStop Offset="1" Color="#5C0A18"/>
+    </RadialGradientBrush>
+    <Style x:Key="SliderSide" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="IsTabStop" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Border Background="Transparent"><Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}"/></Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="Slider">
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="IsSnapToTickEnabled" Value="True"/>
+      <Setter Property="TickFrequency" Value="1"/>
+      <Setter Property="SmallChange" Value="1"/>
+      <Setter Property="LargeChange" Value="2"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Slider">
+            <Track x:Name="PART_Track">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource SliderSide}" Background="{DynamicResource Accent}"/>
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource SliderSide}" Background="{DynamicResource Line}"/>
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb x:Name="Handle" Width="24" Height="24" Cursor="Hand">
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Grid>
+                        <Ellipse Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2"/>
+                        <Ellipse Margin="3" Fill="{StaticResource Ball}"/>
+                      </Grid>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Handle" Property="BorderBrush" Value="{DynamicResource Muted}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="Button">
+      <Setter Property="Height" Value="38"/>
+      <Setter Property="MinWidth" Value="110"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource FieldLine}"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Ring" CornerRadius="9" BorderThickness="2" BorderBrush="Transparent">
+              <Border x:Name="Face" CornerRadius="6" BorderThickness="1" Padding="16,0"
+                      Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.85"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.7"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Muted}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value="0.4"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Trackball drawing, traced from a photo of a TrackMan Marble in the photo's own pixel
+         coordinates and scaled down below. The right side is the left side mirrored at x=785. -->
+    <LinearGradientBrush x:Key="Shell" StartPoint="0.3,0" EndPoint="0.6,1">
+      <GradientStop Offset="0" Color="#6C6F82"/>
+      <GradientStop Offset="0.5" Color="#565869"/>
+      <GradientStop Offset="1" Color="#383541"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Silver" StartPoint="0,0.6" EndPoint="1,0.4">
+      <GradientStop Offset="0" Color="#7E8184"/>
+      <GradientStop Offset="0.6" Color="#C9CCCE"/>
+      <GradientStop Offset="1" Color="#A3A6A9"/>
+    </LinearGradientBrush>
+    <DrawingBrush x:Key="Speckle" TileMode="Tile" Viewport="0,0,16,16" ViewportUnits="Absolute" Viewbox="0,0,16,16" ViewboxUnits="Absolute">
+      <DrawingBrush.Drawing>
+        <GeometryDrawing Brush="#70200008">
+          <GeometryDrawing.Geometry>
+            <GeometryGroup>
+              <EllipseGeometry Center="4,4" RadiusX="2.6" RadiusY="2.6"/>
+              <EllipseGeometry Center="12,12" RadiusX="2.6" RadiusY="2.6"/>
+            </GeometryGroup>
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+      </DrawingBrush.Drawing>
+    </DrawingBrush>
+    <ScaleTransform x:Key="Mirror" ScaleX="-1" CenterX="785"/>
+    <Geometry x:Key="BallShape">M785,218 C880,218 951,290 951,375 C951,430 925,480 890,500 C860,508 710,508 680,500 C645,480 619,430 619,375 C619,290 690,218 785,218 Z</Geometry>
+    <Geometry x:Key="Recess">M553,390 C588,396 608,520 620,640 C632,740 628,862 602,888 C560,918 478,800 474,650 C474,540 515,383 553,390 Z</Geometry>
+    <Geometry x:Key="Large">M550,400 C575,405 592,500 607,610 C566,645 566,785 612,834 C610,870 590,892 565,890 C520,870 485,740 487,640 C489,540 515,395 550,400 Z</Geometry>
+    <Geometry x:Key="Small">M609,620 C624,690 624,770 614,826 C578,780 576,655 609,620 Z</Geometry>
+    <Style x:Key="Part" TargetType="Path">
+      <Setter Property="Stroke" Value="#2B2D38"/>
+      <Setter Property="StrokeThickness" Value="4"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Fill" Value="{StaticResource Silver}"/>
+    </Style>
+    <Style x:Key="SmallPart" TargetType="Path" BasedOn="{StaticResource Part}">
+      <Setter Property="Fill" Value="#9499AC"/>
+    </Style>
+    <Style x:Key="Glow" TargetType="Path">
+      <Setter Property="Fill" Value="#E0304A"/>
+      <Setter Property="Stroke" Value="#FF6B80"/>
+      <Setter Property="StrokeThickness" Value="6"/>
+      <Setter Property="Opacity" Value="0"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+    <Style x:Key="Leader" TargetType="Path">
+      <Setter Property="Stroke" Value="#A9ACBA"/>
+      <Setter Property="StrokeThickness" Value="1.25"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+  </Window.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="28,22,28,24">
+      <!-- Header -->
+      <DockPanel Margin="0,0,0,18">
+        <CheckBox x:Name="Enabled" DockPanel.Dock="Right" Content="Button changes" VerticalAlignment="Center"
+                  ToolTip="Ctrl+Alt+Shift+M also turns this on and off"/>
+        <StackPanel>
+          <TextBlock Text="Trackman Control" FontSize="24" FontWeight="SemiBold"/>
+          <StackPanel Orientation="Horizontal" Margin="1,3,0,0">
+            <Ellipse x:Name="StatusDot" Width="8" Height="8" Margin="0,2,7,0"/>
+            <TextBlock x:Name="Status" Style="{StaticResource MutedText}"/>
+          </StackPanel>
+        </StackPanel>
+      </DockPanel>
+
+      <!-- Trackball with a card per button -->
+      <Grid Height="400" Margin="0,0,0,18">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition/><ColumnDefinition Width="300"/><ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+        <ContentControl x:Name="CardLeft" Focusable="False" VerticalAlignment="Center" Margin="0,0,0,8"/>
+        <ContentControl x:Name="CardX1" Focusable="False" VerticalAlignment="Center" Grid.Row="1" Margin="0,8,0,0"/>
+        <ContentControl x:Name="CardRight" Focusable="False" VerticalAlignment="Center" Grid.Column="2" Margin="0,0,0,8"/>
+        <ContentControl x:Name="CardX2" Focusable="False" VerticalAlignment="Center" Grid.Column="2" Grid.Row="1" Margin="0,8,0,0"/>
+
+        <Canvas Grid.Column="1" Grid.RowSpan="2" Width="300" Height="400">
+          <Canvas>
+            <Canvas.RenderTransform><MatrixTransform Matrix="0.3,0,0,0.3,-85.5,-11"/></Canvas.RenderTransform>
+            <Path Data="M785,110 L785,36" Stroke="#3A3C49" StrokeThickness="26"/>
+            <Path Fill="{StaticResource Shell}" Stroke="#2B2D38" StrokeThickness="3"
+                  Data="M785,92 C850,92 900,125 950,185 C1010,258 1060,350 1090,450 C1118,540 1128,600 1128,660 C1128,770 1095,870 1070,960 C1040,1060 1010,1160 960,1250 C915,1325 855,1366 785,1366 C715,1366 655,1325 610,1250 C560,1160 530,1060 500,960 C475,870 442,770 442,660 C442,600 452,540 480,450 C510,350 560,258 620,185 C670,125 720,92 785,92 Z"/>
+            <Path Data="M735,98 C760,90 810,90 835,98 C815,116 755,116 735,98 Z" Fill="#9DA1B4"/>
+            <!-- light along the back -->
+            <Ellipse Canvas.Left="655" Canvas.Top="420" Width="260" Height="820">
+              <Ellipse.Fill>
+                <RadialGradientBrush><GradientStop Offset="0" Color="#58D5DAF0"/><GradientStop Offset="1" Color="#00D5DAF0"/></RadialGradientBrush>
+              </Ellipse.Fill>
+            </Ellipse>
+
+            <Path Data="{StaticResource BallShape}" Fill="{StaticResource Ball}"/>
+            <Path Data="{StaticResource BallShape}" Fill="{StaticResource Speckle}" Stroke="#2A2B36" StrokeThickness="12"/>
+            <Path Data="M735,262 C690,270 655,330 660,405 C690,425 725,400 740,370 C755,330 760,290 735,262 Z" Fill="#48FFFFFF"/>
+            <Path Data="M830,262 C875,275 908,330 900,410 C872,470 838,460 828,400 C812,350 800,290 830,262 Z" Fill="#38FFFFFF"/>
+
+            <Path Data="{StaticResource Recess}" Fill="#2E303C" Stroke="#858AA0" StrokeThickness="3"/>
+            <Path Data="{StaticResource Recess}" Fill="#2E303C" Stroke="#858AA0" StrokeThickness="3" RenderTransform="{StaticResource Mirror}"/>
+            <Path x:Name="PartLeft" Style="{StaticResource Part}" Data="{StaticResource Large}"/>
+            <Path x:Name="PartX1" Style="{StaticResource SmallPart}" Data="{StaticResource Small}"/>
+            <Path x:Name="PartRight" Style="{StaticResource Part}" Data="{StaticResource Large}" RenderTransform="{StaticResource Mirror}"/>
+            <Path x:Name="PartX2" Style="{StaticResource SmallPart}" Data="{StaticResource Small}" RenderTransform="{StaticResource Mirror}"/>
+            <Path x:Name="GlowLeft" Style="{StaticResource Glow}" Data="{StaticResource Large}"/>
+            <Path x:Name="GlowX1" Style="{StaticResource Glow}" Data="{StaticResource Small}"/>
+            <Path x:Name="GlowRight" Style="{StaticResource Glow}" Data="{StaticResource Large}" RenderTransform="{StaticResource Mirror}"/>
+            <Path x:Name="GlowX2" Style="{StaticResource Glow}" Data="{StaticResource Small}" RenderTransform="{StaticResource Mirror}"/>
+          </Canvas>
+
+          <!-- lines from each button to its card -->
+          <Path Style="{StaticResource Leader}" Data="M66,150 L42,96 L0,96"/>
+          <Path Style="{StaticResource Leader}" Data="M234,150 L258,96 L300,96"/>
+          <Path Style="{StaticResource Leader}" Data="M97,212 L103,292 Q104,304 92,304 L0,304"/>
+          <Path Style="{StaticResource Leader}" Data="M203,212 L197,292 Q196,304 208,304 L300,304"/>
+          <Path Fill="White" Stroke="#2B2D38" IsHitTestVisible="False">
+            <Path.Data>
+              <GeometryGroup>
+                <EllipseGeometry Center="66,150" RadiusX="3.5" RadiusY="3.5"/>
+                <EllipseGeometry Center="234,150" RadiusX="3.5" RadiusY="3.5"/>
+                <EllipseGeometry Center="97,212" RadiusX="3.5" RadiusY="3.5"/>
+                <EllipseGeometry Center="203,212" RadiusX="3.5" RadiusY="3.5"/>
+              </GeometryGroup>
+            </Path.Data>
+          </Path>
+        </Canvas>
+      </Grid>
+      <!-- Scrolling and pointer -->
+      <Grid Margin="0,0,0,18">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition/><ColumnDefinition Width="18"/><ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource CardBox}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Ball scrolling"/>
+            <TextBlock x:Name="ScrollHint" Style="{StaticResource MutedText}" Margin="0,2,0,12" TextWrapping="Wrap"/>
+            <DockPanel>
+              <TextBlock Text="Speed" Width="130"/>
+              <TextBlock x:Name="ScrollSpeedText" DockPanel.Dock="Right" Width="38" TextAlignment="Right" Style="{StaticResource MutedText}"/>
+              <Slider x:Name="ScrollSpeed" AutomationProperties.Name="Scroll speed"/>
+            </DockPanel>
+            <CheckBox x:Name="Horizontal" Content="Roll sideways to scroll sideways"/>
+            <CheckBox x:Name="Invert" Content="Reverse direction"/>
+            <CheckBox x:Name="Smooth" Content="Finer steps" ToolTip="Scrolls more smoothly, but some older programs ignore it"/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource CardBox}" Grid.Column="2">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Pointer"/>
+            <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,12" Text="Windows settings, shared by every mouse"/>
+            <DockPanel>
+              <TextBlock Text="Speed" Width="130"/>
+              <TextBlock x:Name="PointerSpeedText" DockPanel.Dock="Right" Width="38" TextAlignment="Right" Style="{StaticResource MutedText}"/>
+              <Slider x:Name="PointerSpeed" AutomationProperties.Name="Pointer speed"/>
+            </DockPanel>
+            <DockPanel ToolTip="How long you have between the two clicks">
+              <TextBlock Text="Double-click time" Width="130"/>
+              <TextBlock x:Name="DoubleClickText" DockPanel.Dock="Right" Width="38" TextAlignment="Right" Style="{StaticResource MutedText}"/>
+              <Slider x:Name="DoubleClick" AutomationProperties.Name="Double-click time"/>
+            </DockPanel>
+            <CheckBox x:Name="Acceleration" Content="Move further when the ball rolls faster"
+                      ToolTip="Windows calls this &quot;Enhance pointer precision&quot;"/>
+            <CheckBox x:Name="OnlyTrackball" Content="Keep button changes off other mice"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Footer -->
+      <DockPanel LastChildFill="True">
+        <CheckBox x:Name="Startup" Content="Start with Windows" VerticalAlignment="Center"/>
+        <Button x:Name="Apply" DockPanel.Dock="Right" Content="Apply" IsDefault="True" Margin="6,0,0,0"
+                Background="{DynamicResource Accent}" BorderBrush="{DynamicResource Accent}" Foreground="White"/>
+        <Button x:Name="Undo" DockPanel.Dock="Right" Content="Undo changes"/>
+        <TextBlock x:Name="Message" TextWrapping="Wrap" TextAlignment="Right" Margin="20,0,14,0" AutomationProperties.LiveSetting="Assertive"/>
+      </DockPanel>
+    </StackPanel>
+  </ScrollViewer>
+</Window>
