@@ -3,11 +3,15 @@
 Configures the buttons and settings of a wired Logitech TrackMan Marble
 (T-BC21, USB ID `046D:C408`) on Windows 10. No Logitech software or driver needed.
 
+### [Download for Windows](https://github.com/wesvasher/trackman-control/releases/latest/download/TrackmanControl.zip)
+
+[All releases and release notes](https://github.com/wesvasher/trackman-control/releases)
+
 <img src="docs/screenshot.png" width="720" alt="The Trackman Control window: a picture of the trackball with a settings card for each button, and scrolling and pointer settings below">
 
 ## Download
 
-Get the zip from the Releases page, unzip it somewhere you can keep it, and run
+[Download the zip](https://github.com/wesvasher/trackman-control/releases/latest/download/TrackmanControl.zip), unzip it somewhere you can keep it, and run
 `TrackmanControl.exe`. There is no installer. The program is not signed, so Windows
 may warn you the first time. Settings are saved next to the program.
 
